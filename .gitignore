@@ -1,0 +1,7 @@
+versions_precedentes/
+*.bak*
+node_modules/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
