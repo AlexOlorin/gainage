@@ -277,6 +277,11 @@ const ERREURS={
   squatTenu:['Trop haut : descends jusqu’aux cuisses parallèles'],
   fenteTenue:['Genou arrière posé au sol'],
   pistolLibre:['Dos rond, talon qui décolle'],
+  protraction:['Bassin qui s’affaisse'],
+  ytw:['Tête relevée, épaules aux oreilles'],
+  wallSlide:['Épaules haussées vers les oreilles'],
+  porte:['Dos cambré, ventre en avant'],
+  croise:['Épaule qui remonte vers l’oreille'],
 };
 
 /* =====================================================================
@@ -371,6 +376,17 @@ const EXOS={
     cles:['Genou arrière juste au-dessus du sol','Genou avant au-dessus de la cheville','Buste droit, mains aux hanches']},
   pistolLibre:{nom:'Pistol partiel',th:'jambes',mode:'reps',tempo:4,anim:'pistolLibre',cotes:true,but:'Le pistol sans appui, sur une descente réduite.',
     cles:['Bras tendus devant pour l’équilibre','Descends à mi-hauteur seulement','Talon au sol, genou dans l’axe']},
+  // Équilibre des épaules : contrer l'enroulement vers l'avant dû à la traction
+  protraction:{nom:'Planche scapulaire',th:'epaules',mode:'reps',tempo:3,anim:'protraction',but:'Renforce le dentelé, qui plaque et stabilise l’omoplate.',
+    cles:['En planche sur les mains, bras tendus','Pousse le sol pour écarter les omoplates','Puis laisse-les se rapprocher, sans plier les coudes']},
+  ytw:{nom:'Y-T-W au sol',th:'epaules',mode:'reps',tempo:6,anim:'ytw',but:'Renforce le milieu et le bas du dos, souvent faibles chez les grimpeurs.',
+    cles:['À plat ventre, regard vers le sol','Décolle les bras en Y, puis en T, puis en W','Serre les omoplates, épaules loin des oreilles','Pouces vers le plafond']},
+  wallSlide:{nom:'Wall slides',th:'epaules',mode:'reps',tempo:4,anim:'wallSlide',but:'Posture et mobilité : l’inverse de la position voûtée.',
+    cles:['Dos, tête et bras contre un mur','Coudes à 90°, fais glisser les bras vers le haut','Bas du dos collé au mur, épaules basses']},
+  porte:{nom:'Étirement des pectoraux à la porte',th:'epaules',mode:'tenue',anim:'porte',cotes:true,but:'Étire les pectoraux, raccourcis par la grimpe.',
+    cles:['Avant-bras contre le montant, coude à hauteur d’épaule','Avance d’un pas jusqu’à sentir l’étirement','Ventre rentré, sans cambrer','Doux : jamais de douleur ni de fourmillements']},
+  croise:{nom:'Étirement croisé de l’épaule',th:'epaules',mode:'tenue',anim:'croise',cotes:true,but:'Étire l’arrière de l’épaule, plus sûr que le sleeper stretch.',
+    cles:['Bras tendu en travers de la poitrine','L’autre main tire juste au-dessus du coude','Épaule basse, loin de l’oreille']},
 };
 
 /* Matériel : un exercice qui en demande (EXOS[id].mat) est remplacé par le premier de REMPL[id] disponible */
@@ -385,6 +401,7 @@ const THEMES={
   compression:{nom:'Compression',court:'Compression'},
   hanches:{nom:'Hanches et souplesse',court:'Hanches'},
   poussee:{nom:'Épaules · poussée',court:'Épaules'},
+  epaules:{nom:'Équilibre des épaules',court:'Équilibre'},
   jambes:{nom:'Force des jambes',court:'Jambes'},
   echauffement:{nom:'Échauffement',court:'Échauffement'},
 };
@@ -435,6 +452,14 @@ const PAL={
     {g:'E',b:[['pompe',3,15,60],['dipsB',3,8,90]]},
     {g:'E',b:[['dipsB',4,10,90]]},
     {g:'E',b:[['dipsB',4,12,90]]},
+  ],
+  epaules:[
+    {g:'D',b:[['wallSlide',2,8,20],['ytw',2,4,30],['porte',1,30,10],['croise',1,30,10]]},
+    {g:'D',b:[['wallSlide',3,8,20],['ytw',2,5,30],['protraction',2,8,30],['porte',2,30,10],['croise',1,30,10]]},
+    {g:'I',b:[['wallSlide',3,10,20],['ytw',3,6,30],['protraction',3,10,30],['porte',2,40,10],['croise',2,30,10]]},
+    {g:'I',b:[['wallSlide',3,12,20],['ytw',3,8,30],['protraction',3,12,30],['porte',2,45,10],['croise',2,40,10]]},
+    {g:'E',b:[['wallSlide',3,12,20],['ytw',3,10,30],['protraction',3,15,30],['porte',2,60,10],['croise',2,45,10]]},
+    {g:'E',b:[['ytw',4,10,30],['protraction',4,15,30],['porte',2,60,10],['croise',2,60,10]]},
   ],
   jambes:[
     {g:'D',b:[['chaise',3,20,40],['cosaque',2,8,40]]},
@@ -493,9 +518,9 @@ function seance(type){
     let alt=nbFort%2?'jambes':'poussee';
     if(S.prio==='poussee'||S.prio==='jambes')alt=S.prio;
     sec.push({titre:'Échauffement',blocs:ECHAUF},blocs('gainage'),blocs('compression'),blocs(alt));
-    sec.push(S.prio==='hanches'?blocs('hanches'):{titre:'Retour au calme',blocs:CALME});
+    sec.push(S.prio==='hanches'||S.prio==='epaules'?blocs(S.prio):{titre:'Retour au calme',blocs:CALME});
   }else if(type==='leger'){
-    sec.push({titre:'Échauffement',blocs:[['cercles',1,30,5],['chatvache',1,6,10]]},blocs('hanches'));
+    sec.push({titre:'Échauffement',blocs:[['cercles',1,30,5],['chatvache',1,6,10]]},blocs('hanches'),blocs('epaules'));
     if(S.prio==='compression')sec.push(blocs('compression'));
   }else{
     sec.push({titre:'Échauffement avant de grimper',blocs:GRIMPE});
@@ -827,7 +852,7 @@ function choisirNiveau(premier){
   $('feuille-in').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{fixerNiveau(b.dataset.g);fermerFeuille();accueil()})}
 
 function monNiveau(){
-  const prios=[[null,'Aucune'],['compression','Compression'],['hanches','Hanches'],['poussee','Épaules'],['jambes','Jambes']];
+  const prios=[[null,'Aucune'],['compression','Compression'],['hanches','Hanches'],['poussee','Épaules'],['epaules','Équilibre'],['jambes','Jambes']];
   feuille(`${entete('Mon niveau')}
     ${Object.keys(PAL).map(th=>{const q=S.paliers[th],N=PAL[th].length;return `<div class="niv"><div><b>${THEMES[th].nom}</b><div class="note">${etiquette(th)}</div></div>
       <div class="pm"><button data-th="${th}" data-d="-1" aria-label="Palier précédent" ${q.p?'':'disabled'}>−</button><button data-th="${th}" data-d="1" aria-label="Palier suivant" ${q.p<N-1?'':'disabled'}>+</button></div>
@@ -1327,6 +1352,32 @@ PZ.pistLB={...PZ.pistB,rot:[26,0,0],hG:[100,4,0],gG:[8],ep:[95,6,0],cd:[4],ancre
 PZ.pistLRond=X3(PZ.pistLB,{rot:[12,0,0],L:[24],T:[26],cou:[14],tete:[12],
   ik:{pD:pied([-.10,.145,-.02],[-.05,0,1],{pitch:-28,vers:[-.12,.50,.40]})}});
 
+// ---- Équilibre des épaules ----
+// planche scapulaire : omoplates écartées (haut) puis rapprochées (bas), bras tendus
+PZ.protH=X3(PZ.pompeSH,{T:[6],cl:[0,22]});
+PZ.protB=X3(PZ.pompeSH,{T:[-4],cl:[0,-14]});
+// Y-T-W à plat ventre (tête vers +z) : flexion d'épaule négative = bras décollés vers le plafond
+PZ.ventre={rot:[90,0,0],L:[0],T:[0],cl:[0,0],cou:[0],tete:[0],h:[0,4,0],g:[0],ch:[50],ep:[-180,30,0],cd:[4],ancre:['bassin',[0,0,0]],sol:true};
+PZ.ytwY=X3(PZ.ventre,{cl:[0,-10],ep:[-165,30,0]});
+PZ.ytwT=X3(PZ.ventre,{cl:[0,-14],ep:[-90,70,0]});
+PZ.ytwW=X3(PZ.ventre,{cl:[0,-14],ep:[-30,45,120],cd:[90]});
+PZ.ytwTete=X3(PZ.ytwY,{cl:[24,-4],cou:[-26],tete:[-14]});
+// wall slides : dos au mur (mur en z = −0,20), bras en W puis en Y
+const DOS_MUR=X3(DEBOUT,{ancre:['bassin',[0,.935,-.09]]});
+PZ.wallBas=X3(DOS_MUR,{ep:[0,88,90],cd:[90]});
+PZ.wallHaut=X3(DOS_MUR,{ep:[0,155,90],cd:[25]});
+PZ.wallHausse=X3(PZ.wallHaut,{cl:[24,0],cou:[-6],tete:[2]});
+// étirement à la porte : bras gauche en arrière du buste, avant-bras vertical contre le montant
+PZ.porte0=X3(DEBOUT,{epG:[0,8,0],cdG:[10],ep:[0,8,0],cd:[10]});
+PZ.porte=X3(DEBOUT,{rot:[4,0,0],epG:[-90,65,180],cdG:[90],epD:[0,8,0],cdD:[10]});
+PZ.porteCambre=X3(PZ.porte,{rot:[-6,0,0],L:[-16],T:[-6],cou:[4]});
+// étirement croisé : bras gauche en travers de la poitrine, main droite au-dessus du coude
+{const b=X3(DEBOUT,{epG:[90,-42,0],cdG:[6],epD:[0,8,0],cdD:[10]});
+ const tenir=o=>X3(o,{ik:{mD:plat(ou(o,'coudeG',[0,.01,.05]),[1,0,0],[-.6,-1,0],{paume:[0,0,1]})}});
+ PZ.croise0=X3(DEBOUT,{ep:[0,8,0],cd:[10]});
+ PZ.croise=tenir(b);
+ PZ.croiseHausse=tenir(X3(b,{clG:[24,0],cou:[0,-6,0]}))}
+
 for(const k in PZ)PZ[k]=pose(PZ[k]);
 
 /* Parties du corps (pour colorer une erreur) */
@@ -1474,6 +1525,22 @@ const ANIM3={
   pistolLibre:{cam:{az:-50,el:8},tapis:true,
     seq:[[PZ.pistLH,1000,300],[PZ.pistLB,1300,400]],cible:1,
     err:[{p:PZ.pistLRond,zone:Z(ZONES.dos,ZONES.jambeD)}]},
+  // équilibre des épaules
+  protraction:{cam:{az:-72,el:14},tapis:true,
+    seq:[[PZ.protB,800,300],[PZ.protH,800,300]],cible:1,
+    err:[{p:PZ.pompeSCreux,zone:ZONES.bassin}]},
+  ytw:{cam:{az:150,el:40},tapis:true,
+    seq:[[PZ.ventre,600,300],[PZ.ytwY,700,900],[PZ.ytwT,800,900],[PZ.ytwW,800,900]],cible:1,
+    err:[{p:PZ.ytwTete,zone:Z(ZONES.tete,ZONES.epaules),repere:['tete']}]},
+  wallSlide:{cam:{az:-30,el:8,cle:1},props:[['mur',-.20]],
+    seq:[[PZ.wallBas,1300,300],[PZ.wallHaut,1300,300]],cible:1,
+    err:[{p:PZ.wallHausse,zone:ZONES.epaules}]},
+  porte:{cam:{az:15,el:40},props:[['montant',.50,-.19]],
+    seq:[[PZ.porte0,800,300],[PZ.porte,1400,1800]],cible:1,
+    err:[{p:PZ.porteCambre,zone:Z(ZONES.dos,ZONES.bassin),repere:['ventre']}]},
+  croise:{cam:{az:25,el:8},
+    seq:[[PZ.croise0,800,300],[PZ.croise,1200,1800]],cible:1,
+    err:[{p:PZ.croiseHausse,zone:ZONES.epaules}]},
 };
 for(const id in ANIM3)ANIM3[id].err.forEach((e,i)=>{e.t=ERREURS[id][i]});
 
