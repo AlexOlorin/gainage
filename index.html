@@ -282,6 +282,11 @@ const ERREURS={
   wallSlide:['Épaules haussées vers les oreilles'],
   porte:['Dos cambré, ventre en avant'],
   croise:['Épaule qui remonte vers l’oreille'],
+  archer:['Bassin qui s’affaisse ou tourne'],
+  taps:['Bassin qui pivote quand la main part'],
+  genouX:['Fesses qui montent, le corps se casse'],
+  aiguille:['Bassin qui part sur le côté'],
+  livre:['Genou du dessus qui se décolle'],
 };
 
 /* =====================================================================
@@ -385,6 +390,16 @@ const EXOS={
     cles:['Dos, tête et bras contre un mur','Coudes à 90°, fais glisser les bras vers le haut','Bas du dos collé au mur, épaules basses']},
   porte:{nom:'Étirement des pectoraux à la porte',th:'epaules',mode:'tenue',anim:'porte',cotes:true,but:'Étire les pectoraux, raccourcis par la grimpe.',
     cles:['Avant-bras contre le montant, coude à hauteur d’épaule','Avance d’un pas jusqu’à sentir l’étirement','Ventre rentré, sans cambrer','Doux : jamais de douleur ni de fourmillements']},
+  archer:{nom:'Pompes archer',th:'poussee',mode:'reps',tempo:4,anim:'archer',cotes:true,but:'Pousser sur un seul bras, comme quand l’autre main part pour un croisé.',
+    cles:['Mains très écartées, doigts vers l’extérieur','Descends vers une main, l’autre bras reste tendu','Corps gainé, bassin face au sol','Remonte en poussant fort dans la main pliée']},
+  taps:{nom:'Planche avec toucher d’épaule',th:'gainage',mode:'reps',tempo:2,anim:'taps',cotes:true,but:'Résister à la rotation : le bassin ne bouge pas quand une main lâche.',
+    cles:['En planche bras tendus, pieds écartés','Touche l’épaule opposée avec une main','Le bassin reste immobile, face au sol','Repose la main doucement, puis change de côté']},
+  genouX:{nom:'Genou croisé en planche',th:'compression',mode:'reps',tempo:3,anim:'genouX',cotes:true,but:'Monter un pied haut sans balancer, comme pour poser le pied sans appui.',
+    cles:['En planche bras tendus, épaules au-dessus des mains','Amène lentement le genou vers le coude opposé','Expire en montant le genou','Le bassin reste bas, sans à-coup']},
+  aiguille:{nom:'Rotation à quatre pattes (aiguille)',th:'epaules',mode:'reps',tempo:5,anim:'aiguille',cotes:true,but:'Fait tourner le haut du dos : moins de travail pour les omoplates dans les croisés.',
+    cles:['À quatre pattes, hanches au-dessus des genoux','Ouvre un bras vers le plafond, suis la main du regard','Puis glisse-le sous le buste, épaule vers le sol','Seul le haut du dos tourne']},
+  livre:{nom:'Livre ouvert',th:'epaules',mode:'tenue',anim:'livre',cotes:true,but:'Ouvre la cage thoracique et l’avant de l’épaule, en récupération.',
+    cles:['Couché sur le côté, genoux pliés devant toi','Ouvre le bras du dessus vers l’arrière','Laisse la poitrine tourner, suis la main du regard','Respire lentement, les genoux restent collés']},
   croise:{nom:'Étirement croisé de l’épaule',th:'epaules',mode:'tenue',anim:'croise',cotes:true,but:'Étire l’arrière de l’épaule, plus sûr que le sleeper stretch.',
     cles:['Bras tendu en travers de la poitrine','L’autre main tire juste au-dessus du coude','Épaule basse, loin de l’oreille']},
 };
@@ -412,10 +427,10 @@ const PAL={
   gainage:[
     {g:'D',b:[['appui',3,10,20],['hollowT',3,15,20],['tuck',5,2,20]]},
     {g:'D',b:[['appui',3,15,20],['hollowT',3,20,20],['tuck',5,4,20]]},
-    {g:'D',b:[['hollow',3,20,20],['tuck',4,7,25]]},
-    {g:'D',b:[['hollow',3,25,20],['tuck',4,10,30]]},
-    {g:'I',b:[['hollow',3,30,20],['tuckAv',4,6,30]]},
-    {g:'I',b:[['hollow',3,30,20],['tuckAv',4,10,30]]},
+    {g:'D',b:[['hollow',3,20,20],['tuck',4,7,25],['taps',2,8,30]]},
+    {g:'D',b:[['hollow',3,25,20],['tuck',4,10,30],['taps',2,10,30]]},
+    {g:'I',b:[['hollow',3,30,20],['tuckAv',4,6,30],['taps',3,10,30]]},
+    {g:'I',b:[['hollow',3,30,20],['tuckAv',4,10,30],['taps',3,12,30]]},
     {g:'I',b:[['tuckAv',3,10,30],['uneJ',4,6,30]]},
     {g:'I',b:[['uneJ',3,8,30],['lsit',5,4,40]]},
     {g:'E',b:[['hollow',3,40,20],['lsit',4,8,40]]},
@@ -424,12 +439,12 @@ const PAL={
     {g:'E',b:[['lsit',3,20,60]]},
   ],
   compression:[
-    {g:'D',b:[['leve1',2,6,30]]},
-    {g:'D',b:[['leve1',3,8,30]]},
+    {g:'D',b:[['leve1',2,6,30],['genouX',2,5,30]]},
+    {g:'D',b:[['leve1',3,8,30],['genouX',2,6,30]]},
     {g:'D',b:[['leve1',3,10,30],['compT',3,3,30]]},
-    {g:'I',b:[['leve2',3,6,40]]},
+    {g:'I',b:[['leve2',3,6,40],['genouX',3,6,30]]},
     {g:'I',b:[['leve2',3,8,40],['compT',3,5,30]]},
-    {g:'I',b:[['pike',3,10,40]]},
+    {g:'I',b:[['pike',3,10,40],['genouX',3,8,30]]},
     {g:'E',b:[['pike',3,15,40],['compT',3,8,40]]},
     {g:'E',b:[['pike',4,15,40],['compT',3,12,45]]},
   ],
@@ -447,19 +462,19 @@ const PAL={
     {g:'D',b:[['pompe',3,6,60],['dips',3,10,60]]},
     {g:'D',b:[['pompe',3,8,60],['dipsT',3,8,60]]},
     {g:'I',b:[['pompe',3,10,60],['dipsT',3,10,60]]},
-    {g:'I',b:[['pompe',3,12,60],['dipsC',3,6,75]]},
-    {g:'I',b:[['pompe',3,15,60],['dipsC',3,10,75]]},
-    {g:'E',b:[['pompe',3,15,60],['dipsB',3,8,90]]},
-    {g:'E',b:[['dipsB',4,10,90]]},
-    {g:'E',b:[['dipsB',4,12,90]]},
+    {g:'I',b:[['pompe',3,12,60],['archer',2,3,60],['dipsC',3,6,75]]},
+    {g:'I',b:[['archer',3,4,60],['dipsC',3,10,75]]},
+    {g:'E',b:[['archer',3,5,60],['dipsB',3,8,90]]},
+    {g:'E',b:[['archer',3,6,60],['dipsB',4,10,90]]},
+    {g:'E',b:[['archer',3,8,60],['dipsB',4,12,90]]},
   ],
   epaules:[
-    {g:'D',b:[['wallSlide',2,8,20],['ytw',2,4,30],['porte',1,30,10],['croise',1,30,10]]},
-    {g:'D',b:[['wallSlide',3,8,20],['ytw',2,5,30],['protraction',2,8,30],['porte',2,30,10],['croise',1,30,10]]},
-    {g:'I',b:[['wallSlide',3,10,20],['ytw',3,6,30],['protraction',3,10,30],['porte',2,40,10],['croise',2,30,10]]},
-    {g:'I',b:[['wallSlide',3,12,20],['ytw',3,8,30],['protraction',3,12,30],['porte',2,45,10],['croise',2,40,10]]},
-    {g:'E',b:[['wallSlide',3,12,20],['ytw',3,10,30],['protraction',3,15,30],['porte',2,60,10],['croise',2,45,10]]},
-    {g:'E',b:[['ytw',4,10,30],['protraction',4,15,30],['porte',2,60,10],['croise',2,60,10]]},
+    {g:'D',b:[['wallSlide',2,8,20],['aiguille',2,5,15],['ytw',2,4,30],['porte',1,30,10],['croise',1,30,10]]},
+    {g:'D',b:[['wallSlide',3,8,20],['aiguille',2,5,15],['ytw',2,5,30],['protraction',2,8,30],['porte',2,30,10],['croise',1,30,10]]},
+    {g:'I',b:[['wallSlide',3,10,20],['aiguille',2,5,15],['ytw',3,6,30],['protraction',3,10,30],['porte',2,40,10],['croise',2,30,10]]},
+    {g:'I',b:[['wallSlide',3,12,20],['aiguille',2,5,15],['ytw',3,8,30],['protraction',3,12,30],['porte',2,45,10],['croise',2,40,10]]},
+    {g:'E',b:[['wallSlide',3,12,20],['aiguille',2,5,15],['ytw',3,10,30],['protraction',3,15,30],['porte',2,60,10],['croise',2,45,10]]},
+    {g:'E',b:[['aiguille',2,6,15],['ytw',4,10,30],['protraction',4,15,30],['porte',2,60,10],['croise',2,60,10]]},
   ],
   jambes:[
     {g:'D',b:[['chaise',3,20,40],['cosaque',2,8,40]]},
@@ -473,8 +488,8 @@ const PAL={
   ],
 };
 const ECHAUF=[['poignets',1,40,5],['cercles',1,30,5],['chatvache',1,6,10]];
-const CALME=[['pince',1,40,5],['papi',1,40,0]];
-const GRIMPE=[['poignets',1,30,5],['cercles',1,30,5],['chatvache',1,6,5],['n90',1,6,5],['fente',1,20,5],['cosaque',1,8,5],['elev',1,8,0]];
+const CALME=[['pince',1,40,5],['papi',1,40,5],['livre',1,30,0]];
+const GRIMPE=[['poignets',1,30,5],['cercles',1,30,5],['chatvache',1,6,5],['aiguille',1,5,5],['n90',1,6,5],['fente',1,20,5],['cosaque',1,8,5],['elev',1,8,0]];
 const TYPES={fort:'Séance forte',leger:'Séance légère',grimpe:'Jour de grimpe',repos:'Repos'};
 const TYPES_COURT={fort:'Fort',leger:'Léger',grimpe:'Grimpe',repos:'—'};
 const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
@@ -1378,6 +1393,42 @@ PZ.porteCambre=X3(PZ.porte,{rot:[-6,0,0],L:[-16],T:[-6],cou:[4]});
  PZ.croise=tenir(b);
  PZ.croiseHausse=tenir(X3(b,{clG:[24,0],cou:[0,-6,0]}))}
 
+// ---- Lot escalade : poussée sur un bras, anti-rotation, rotation du haut du dos ----
+// pompes archer : mains très écartées, descente vers la main gauche, bras droit tendu
+const MAINS_ARCH={mG:plat([.45,.033,.10],[.5,0,1],[.35,.15,-1]),mD:plat([-.45,.033,.10],[-.5,0,1],[-.35,.15,-1])};
+PZ.archH=X3(PZ.pompeSH,{vise:['epaules',[0,.52,.10]],ik:MAINS_ARCH});
+PZ.archG=X3(PZ.pompeSH,{rot:[62,8,0],cl:[0,-4],tete:[-14],vise:['epaules',[.12,.30,.20]],ik:MAINS_ARCH});
+PZ.archD=miroir(PZ.archG);
+PZ.archCreux=X3(PZ.archG,{L:[-22],T:[-5],h:[-12,1,0],tete:[-20]});
+// planche avec toucher d'épaule : main droite sur l'épaule gauche (repère du thorax)
+const PL=X3(PZ.pompeSH,{h:[0,6,0]});
+const TAP=c=>{const s=c==='D'?1:-1;return {['m'+c]:{rel:'T',type:'plat',c:[s*.03,.16,.10],dir:[s,.4,-.4],paume:[0,0,-1],pole:[-s,.3,-.8]}}};
+PZ.planche=PL;
+PZ.tapD=X3(PL,{ik:TAP('D')});
+PZ.tapG=X3(PL,{ik:TAP('G')});
+PZ.tapPivot=X3(PZ.tapD,{rot:[62,0,-10],L:[0,0,6]});
+// genou croisé : le pied gauche reste posé, le genou droit vient vers le coude gauche
+{const oG=ou(PL,'orteilG');
+ const g=d=>X3(PL,{ancre:['orteilG',oG],...d});
+ PZ.genouX0=g({});
+ PZ.genouXD=g({hD:[145,-40,20],gD:[135],chD:[30],L:[12],T:[4]});
+ PZ.genouXFesses=g({rot:[44,0,0],L:[22],T:[6],hD:[150,-40,20],gD:[135],chD:[30],vise:['epaules',[0,.62,.12]]})}
+// aiguille : à quatre pattes, bras droit ouvert vers le plafond puis glissé sous le buste
+const QP_G={mG:plat([.16,.033,.25],[0,0,1],[.15,0,-1])};
+const QP1=d=>({...PZ.qp,ik:QP_G,...d});
+PZ.aigOuv=QP1({L:[0,0,-12],T:[0,0,-42],cou:[0,0,-20],tete:[-10,0,-25],epD:[-95,10,0],cdD:[4],clD:[6,-8],vise:undefined});
+PZ.aigSous=QP1({L:[0,0,12],T:[0,0,50],cou:[0,0,20],tete:[0,0,20],clD:[0,20],vise:undefined,
+  ik:{...QP_G,mD:plat([.36,.05,.20],[1,0,.1],[0,1,-.3],{paume:[0,-1,0]})}});
+PZ.aigBassin=X3(PZ.aigOuv,{rot:[80,0,-25]});
+// livre ouvert : couché sur le côté gauche (tête vers +x), genoux pliés devant, bras tendus devant
+const COTE={rot:[0,0,-90],L:[0],T:[0],cl:[0,0],cou:[0,8,0],tete:[0],h:[90,0,0],g:[90],ch:[20],epG:[90,18,0],cdG:[4],epD:[90,-14,0],cdD:[4],
+  ancre:['bassin',[0,.16,0]],sol:true};
+PZ.livreF=COTE;
+// la main du dessous reste posée devant pendant que la poitrine s'ouvre
+PZ.livreO=X3(COTE,{L:[0,0,-20],T:[0,0,-70],cou:[0,8,-25],tete:[0,0,-25],epD:[-15,100,0],cdD:[6],
+  ik:{mG:plat(ou(COTE,'mainG'),[0,0,1],[0,1,0])}});
+PZ.livreGenou=X3(PZ.livreO,{hD:[85,28,0]});
+
 for(const k in PZ)PZ[k]=pose(PZ[k]);
 
 /* Parties du corps (pour colorer une erreur) */
@@ -1538,6 +1589,21 @@ const ANIM3={
   porte:{cam:{az:15,el:40},props:[['montant',.50,-.19]],
     seq:[[PZ.porte0,800,300],[PZ.porte,1400,1800]],cible:1,
     err:[{p:PZ.porteCambre,zone:Z(ZONES.dos,ZONES.bassin),repere:['ventre']}]},
+  archer:{cam:{az:-15,el:8},tapis:true,
+    seq:[[PZ.archH,900,250],[PZ.archG,1300,350],[PZ.archH,1100,250],[PZ.archD,1300,350]],cible:1,
+    err:[{p:PZ.archCreux,zone:ZONES.bassin}]},
+  taps:{cam:{az:-30,el:24},tapis:true,
+    seq:[[PZ.planche,500,250],[PZ.tapD,600,300],[PZ.planche,500,250],[PZ.tapG,600,300]],cible:1,
+    err:[{p:PZ.tapPivot,zone:ZONES.bassin}]},
+  genouX:{cam:{az:70,el:10},tapis:true,
+    seq:[[PZ.genouX0,900,250],[PZ.genouXD,1200,400]],cible:1,
+    err:[{p:PZ.genouXFesses,zone:Z(ZONES.bassin,ZONES.dos)}]},
+  aiguille:{cam:{az:-10,el:12},tapis:true,
+    seq:[[PZ.qp,700,200],[PZ.aigOuv,1400,600],[PZ.aigSous,1800,600]],cible:1,
+    err:[{p:PZ.aigBassin,zone:ZONES.bassin}]},
+  livre:{cam:{az:20,el:45},tapis:true,
+    seq:[[PZ.livreF,800,400],[PZ.livreO,1800,1800]],cible:1,
+    err:[{p:PZ.livreGenou,zone:ZONES.jambeD,repere:['jambeD']}]},
   croise:{cam:{az:25,el:8},
     seq:[[PZ.croise0,800,300],[PZ.croise,1200,1800]],cible:1,
     err:[{p:PZ.croiseHausse,zone:ZONES.epaules}]},
