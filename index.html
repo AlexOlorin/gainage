@@ -196,6 +196,16 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.05;margin:0;te
 .propo .ctrl button.oui{background:var(--accent);color:var(--accent-ink)}
 
 @media (prefers-reduced-motion: reduce){*{transition:none!important}.repere{animation:none}}
+.catalogue{display:flex;flex-direction:column;gap:22px}
+.cat h2{font-size:24px;margin-bottom:2px}
+.cat>.note{margin:0 0 10px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.seance-c{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--surface);border-radius:16px;padding:14px;border:1px solid transparent}
+.seance-c:hover{border-color:var(--accent)}
+.sc-nom{font:700 17px/1.15 var(--body)}
+.sc-tr{font-size:13px;color:var(--muted);line-height:1.3;flex:1}
+.sc-min{font-size:12px;font-weight:700;color:var(--accent)}
+.bascule small{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -231,6 +241,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.05;margin:0;te
 <div id="feuille" hidden role="dialog" aria-modal="true"><div class="in" id="feuille-in"></div></div>
 <div class="pop" id="pop" hidden></div>
 
+<script src="seances.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -498,7 +509,7 @@ const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
    3. État sauvegardé
    ===================================================================== */
 const CLE='gainage:v1';
-const DEF={niveau:null,paliers:{},jours:['fort','grimpe','leger','fort','grimpe','fort','grimpe'],prio:null,voix:true,son:true,vib:true,hist:[],exc:{},mat:{}};
+const DEF={niveau:null,paliers:{},jours:['fort','grimpe','leger','fort','grimpe','fort','grimpe'],prio:null,duree:'normal',mesure:['gainage','epaules'],voix:true,son:true,vib:true,hist:[],exc:{},mat:{}};
 let S=charger();
 function charger(){
   let o=null;try{o=JSON.parse(localStorage.getItem(CLE))}catch(e){}
@@ -525,9 +536,9 @@ function changerJour(d){
   const fixer=t=>{if(t===hab)delete S.exc[k];else S.exc[k]=t;sauver();accueil()};
   return [...['fort','leger','grimpe','repos'].map(t=>[TYPES[t],t===cur?'✓':t===hab?'habituel':'',()=>fixer(t)]),
     ...(S.exc[k]?[['Revenir au programme habituel',TYPES_COURT[hab],()=>fixer(hab)]]:[])]}
-function seance(type){
+function seance(type,duree=S.duree){
   const sec=[],themes=[];
-  const blocs=th=>{themes.push(th);return {titre:THEMES[th].nom,th,blocs:PAL[th][S.paliers[th].p].b}};
+  const blocs=th=>{themes.push(th);return {titre:THEMES[th].nom,th,blocs:PAL[th][S.paliers[th].p].b,p:true}};
   if(type==='fort'){
     const nbFort=S.hist.filter(h=>h.type==='fort'&&h.fait>=h.total*.8).length;
     let alt=nbFort%2?'jambes':'poussee';
@@ -540,7 +551,11 @@ function seance(type){
   }else{
     sec.push({titre:'Échauffement avant de grimper',blocs:GRIMPE});
   }
-  const s={type,titre:type==='grimpe'?'Échauffement grimpe':TYPES[type],sections:sec,themes};
+  return finaliser({type,titre:type==='grimpe'?'Échauffement grimpe':TYPES[type],sections:sec,themes},type==='grimpe'?'normal':duree)}
+// Durée (séries du travail principal), matériel, puis étapes
+function finaliser(s,duree){
+  const serie=n=>duree==='court'?Math.max(1,Math.ceil(n/2)):duree==='long'?n+1:n;
+  for(const sc of s.sections)sc.blocs=sc.blocs.map(([id,n,...r])=>[id,sc.p?serie(n):n,...r]);
   // matériel : chaque exercice indisponible est remplacé (besoin = matériel à proposer, rempl = [ancien, nouveau])
   const besoin=new Set(),rempl=new Map();
   for(const sc of s.sections)sc.blocs=sc.blocs.map(([id,...r])=>{
@@ -621,10 +636,10 @@ const $=id=>document.getElementById(id);
 const ICO_PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
 const ICO_PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>';
 let R=null,vueL=null;
-function lancer(type){
+function lancer(cle){ // cle : type du planning, séance du catalogue ou 'mesure' (voir fabriquer)
   audio();amorcerVoix();
-  const s=seance(type);if(!s.etapes.length)return;
-  if(s.besoin.length)choisirMateriel(type);else demarrer(s)}
+  const s=fabriquer(cle);if(!s.etapes.length)return;
+  if(s.besoin.length)choisirMateriel(cle);else demarrer(s)}
 function demarrer(s){
   garderEcran();
   R={s,et:s.etapes,i:0,phase:'prep',pause:false,fait:0,debut:Date.now()};
@@ -635,14 +650,14 @@ function demarrer(s){
   dire(`C'est parti. Premier exercice : ${R.et[0].x.nom}.`)}
 // feuille du matériel avant chaque séance : décocher remplace les exercices concernés
 function choisirMateriel(type){
-  const s=seance(type);
+  const s=fabriquer(type);
   feuille(`${entete('Ton matériel')}<div class="fiche">
     <p class="note" style="margin:0">Décoche ce que tu n’as pas sous la main : les exercices sont remplacés.</p>
     <div class="liste-menu">${s.besoin.map(m=>`<div class="bascule"><span>${MAT[m]}</span><button class="inter" role="switch" aria-checked="${S.mat[m]!==false}" data-mat="${m}" aria-label="${MAT[m]}"></button></div>`).join('')}</div>
     ${s.rempl.length?`<div><h3>Remplacés</h3><ul class="rempl">${s.rempl.map(([a,b])=>`<li>${EXOS[a].nom} → <b>${EXOS[b].nom}</b></li>`).join('')}</ul></div>`:''}
     <button class="go" id="mat-go">${ICO_PLAY}Commencer</button></div>`);
   $('feuille-in').querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{const m=b.dataset.mat;if(S.mat[m]===false)delete S.mat[m];else S.mat[m]=false;sauver();accueil();choisirMateriel(type)});
-  $('mat-go').onclick=()=>demarrer(seance(type))}
+  $('mat-go').onclick=()=>demarrer(fabriquer(type))}
 function phase(ph,dur){
   R.phase=ph;R.t0=Date.now();R.fin=R.t0+dur*1000;R.dur=dur;R.sec=null;R.rep=0;
   afficher()}
@@ -716,7 +731,7 @@ document.addEventListener('keydown',ev=>{if(R&&!$('lecteur').hidden&&(ev.code===
    ===================================================================== */
 function terminer(){
   const s=R.s,dur=Math.round((Date.now()-R.debut)/1000);
-  const h={d:new Date().toISOString(),type:s.type,dur,total:R.et.length,fait:R.fait,themes:s.themes,r:null};
+  const h={d:new Date().toISOString(),type:s.type,titre:s.titre,dur,total:R.et.length,fait:R.fait,themes:s.themes,r:null};
   if(h.fait>0){S.hist.push(h);if(S.hist.length>400)S.hist=S.hist.slice(-400);sauver()}
   dire(R.fait>=R.et.length?'Séance terminée. Bravo !':'Séance arrêtée.');
   libererEcran();R=null;
@@ -766,38 +781,29 @@ function accueil(){
   const fait=faitsJ.has(ji);
   const dates=JOURS.map((_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-ji+i);return d});
   const semaine=JOURS.map((j,i)=>{const t=typeDuJour(dates[i]);return `<div class="jour${i===ji?' auj':''}${faitsJ.has(i)?' fait':''}${S.exc[cleJour(dates[i])]?' modif':''}" data-t="${t}" data-i="${i}" role="button" aria-label="Changer ${j}"><b>${j[0].toUpperCase()}</b><i>${TYPES_COURT[t]}</i><span class="pt"></span></div>`}).join('');
-  let s=null,corps='';
-  if(type==='fort'||type==='leger'){s=seance(type)}
-  else if(type==='grimpe'){s=seance('grimpe')}
+  // séance conseillée par le planning ; le catalogue en dessous laisse choisir librement
+  const conseil=type==='repos'?'recup':type,s=fabriquer(conseil),info=infoSeance(conseil);
   const titre=type==='grimpe'?'Jour de grimpe':type==='repos'?'Repos':TYPES[type];
-  let meta='';
-  if(type==='grimpe')meta=`Pas de gainage aujourd'hui. Avant de grimper : échauffement de ${minutes(s.duree)} min.`;
-  else if(type==='repos')meta='Récupère. Tu peux lancer une séance légère avec « Autre séance ».';
-  else meta=`≈ ${minutes(s.duree)} min · ${s.themes.length} thème${s.themes.length>1?'s':''}${fait?' · <b style="color:var(--ok)">faite ✓</b>':''}`;
-  const chips=s&&s.themes.length?`<div class="chips">${s.themes.map(th=>`<span class="chip">${THEMES[th].court} <em>${etiquette(th)}</em></span>`).join('')}</div>`:'';
+  let meta=`${info.travail} ≈ ${minutes(s.duree)} min${fait?' · <b style="color:var(--ok)">faite ✓</b>':''}`;
+  if(type==='repos')meta=`Récupère. Si tu veux bouger : ${info.nom.toLowerCase()}, ≈ ${minutes(s.duree)} min.`;
+  const chips=s.themes.length?`<div class="chips">${s.themes.map(th=>`<span class="chip">${THEMES[th].court} <em>${etiquette(th)}</em></span>`).join('')}</div>`:'';
   A.innerHTML=`
     <div class="top"><div class="marque">Gainage <span>Grimpe</span></div><button class="rond" id="menu" aria-label="Menu">⋯</button></div>
     <div class="semaine">${semaine}</div>
     <section class="carte">
-      <div class="eyebrow">Aujourd'hui · ${JOURS[ji]}${S.exc[cleJour(dates[ji])]?' · changé':''}</div>
+      <div class="eyebrow">Conseillé aujourd'hui · ${JOURS[ji]}${S.exc[cleJour(dates[ji])]?' · changé':''}</div>
       <h1>${titre}</h1>
       <div class="meta">${meta}</div>
       ${chips}
-      ${s?`<button class="go" id="go">${ICO_PLAY}${fait?'Refaire':type==='grimpe'?'Échauffement':'Commencer'}</button>`:''}
-      <div class="ligne-actions"><button class="lien" id="autre">Autre séance ▾</button><span class="note">Pendant la séance, touche l'écran pour la pause.</span></div>
+      <button class="go" id="go">${ICO_PLAY}${fait?'Refaire':type==='grimpe'?'Échauffement':type==='repos'?'Récupération':'Commencer'}</button>
+      <div class="ligne-actions"><button class="lien" id="voir">Voir le programme ›</button><span class="note">Pendant la séance, touche l'écran pour la pause.</span></div>
     </section>
-    ${s?`<section class="prog"><div class="eyebrow">Au programme</div>${s.sections.map(sc=>`
-      <div class="bloc"><h3>${sc.titre}${sc.th?`<small>${etiquette(sc.th)}</small>`:''}</h3>
-      ${sc.blocs.map(([id,n,v])=>`<button class="exo" data-id="${id}"><span class="mini" data-m="${id}"></span><span class="nm">${EXOS[id].nom}</span><span class="dz">${dosage(id,n,v)}</span></button>`).join('')}</div>`).join('')}</section>`:''}
+    ${catalogueHTML()}
   `;
-  A.querySelectorAll('[data-m]').forEach(el=>miniature(el,el.dataset.m));
-  A.querySelectorAll('.exo').forEach(b=>b.onclick=()=>ficheExo(b.dataset.id));
-  if(s)$('go').onclick=()=>lancer(type);
+  $('go').onclick=()=>lancer(conseil);
+  $('voir').onclick=()=>ficheSeance(conseil);
+  brancherCatalogue(A);
   A.querySelectorAll('.jour').forEach(el=>el.onclick=()=>ouvrirPop(el,changerJour(dates[+el.dataset.i])));
-  $('autre').onclick=ev=>ouvrirPop(ev.currentTarget,[
-    ['Séance forte',`${minutes(seance('fort').duree)} min`,()=>lancer('fort')],
-    ['Séance légère',`${minutes(seance('leger').duree)} min`,()=>lancer('leger')],
-    ['Échauffement grimpe',`${minutes(seance('grimpe').duree)} min`,()=>lancer('grimpe')]]);
   $('menu').onclick=menu;
   if(!S.niveau)choisirNiveau(true)}
 
@@ -893,7 +899,7 @@ function historique(){
   const em={facile:'😌',ok:'🙂',dur:'😵'};
   feuille(`${entete('Historique')}
     <div class="stats"><div><b>${sem}</b><span>cette semaine</span></div><div><b>${m30.length}</b><span>sur 30 jours</span></div><div><b>${minutes(m30.reduce((a,x)=>a+x.dur,0))}</b><span>min sur 30 jours</span></div></div>
-    <div class="histo">${h.length?h.slice(0,60).map(x=>{const d=new Date(x.d);return `<div><b>${d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</b><span>${x.type==='grimpe'?'Échauf. grimpe':TYPES[x.type]} · ${minutes(x.dur)} min ${x.r?em[x.r]:''}</span></div>`}).join(''):'<p class="note">Aucune séance pour l\'instant. La première apparaîtra ici.</p>'}</div>`)}
+    <div class="histo">${h.length?h.slice(0,60).map(x=>{const d=new Date(x.d);return `<div><b>${d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</b><span>${x.titre||(x.type==='grimpe'?'Échauf. grimpe':TYPES[x.type])} · ${minutes(x.dur)} min ${x.r?em[x.r]:''}</span></div>`}).join(''):'<p class="note">Aucune séance pour l\'instant. La première apparaîtra ici.</p>'}</div>`)}
 
 /* =====================================================================
    10. Démarrage + installation hors ligne
